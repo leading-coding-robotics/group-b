@@ -1,10 +1,12 @@
-# Version 1.2.0
+# Version 1.2.2
 # Update log:
 # 1.0.0: Start of program! Started as the debug_mode.py code from connoryan's Github repository
 # 1.1.0: Added the sensors and motor ports once robot construction was finished.
 # 1.1.1: Fixed our port connections. We got the motor ports and sensor ports the wrong way around.
 # 1.2.0: Finally realised that the code was built for controller usage. Made it autonomous. Copied from mission_2.py
 # 1.2.1: Added action codes to increase labelling efficiency.
+# 1.2.2: Added slight touching up from connoryan's Github repository (Mission_2.py). Finally remembered to import PrimeHub!
+from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, ForceSensor
 from pybricks.parameters import Button, Color, Direction, Port, Side, Stop
 from pybricks.robotics import DriveBase
@@ -12,44 +14,39 @@ from pybricks.tools import wait, StopWatch
 
 hub = PrimeHub()
 
-left = Motor(Port.B, Direction.COUNTERCLOCKWISE)
-right = Motor(Port.D)
+left = Motor(port=Port.B, positive_direction=Direction.COUNTERCLOCKWISE)
+right = Motor(port=Port.D, positive_direction=Direction.CLOCKWISE)
+robot = DriveBase(left_motor=left, right_motor=right, wheel_diameter=56, axle_track=120)
+robot.use_gyro(True)
 
-sensor = ColorSensor(Port.A)
-sensor = ColorSensor(Port.C)
+arm = Motor(port=Port.E, positive_direction=Direction.COUNTERCLOCKWISE)
 
-arm = Motor(
-    port=Port.E,
-    positive_direction=Direction.COUNTERCLOCKWISE
-)
-
-ARM_SPEED = 1000
-EXTENDED_ANGLE = 24000
-RETRACTED_ANGLE = 0
+left_sensor = ColorSensor(port=Port.A)
+right_sensor = ColorSensor(port=Port.C)
 
 ARM_SPEED = 1000
 KP = 2
 SPEED = 100
 BLACK_THRESHOLD = 30
 
-def stretch_arm(): # Action A
+def stretch_arm():
     arm.run_target(ARM_SPEED, 22000)
 
-def half_stretch_arm(): # Action B
+def half_stretch_arm():
     arm.run_target(ARM_SPEED, 14000)
 
-def retract_arm(): # Action C
+def retract_arm():
     arm.run_target(ARM_SPEED, -3000)
 
-def reset_arm(): # Action D
+def reset_arm():
     arm.run_target(ARM_SPEED, 0)
 
-def line_following(speed=SPEED, kp=KP): # Action E
+def line_following(speed=SPEED, kp=KP):
     error = left_sensor.reflection() - right_sensor.reflection()
     correction = error * kp
     robot.drive(speed, correction)
 
-def move_target_zero(duration_ms, speed=SPEED, kp=2): # Action F
+def move_target_zero(duration_ms, speed=SPEED, kp=2):
     timer = StopWatch()
 
     while timer.time() < duration_ms:
@@ -59,7 +56,7 @@ def move_target_zero(duration_ms, speed=SPEED, kp=2): # Action F
         robot.drive(speed, correction)
         wait(10)
 
-def starting(): # Action G
+def starting():
     arm.reset_angle()
 
     wait(1000)
@@ -81,12 +78,12 @@ def starting(): # Action G
         wait(10)
 
     robot.brake()
-    stretch_arm() # This is just Action A
+    stretch_arm()
     
-def collect_patients(): # Action H
+def collect_patients():
     while not (left_sensor.reflection() < BLACK_THRESHOLD 
                and right_sensor.reflection() < BLACK_THRESHOLD):
-        line_following() # This is just Action E
+        line_following()
         wait(10)
 
     robot.settings(straight_speed=SPEED, turn_rate=120)
@@ -102,7 +99,7 @@ def collect_patients(): # Action H
     robot.turn(angle=0, absolute=True)
     arm.run_target(ARM_SPEED, 8000)
 
-def return_to_base(): # Action I
+def return_to_base():
     wait(500)
     robot.settings(straight_speed=SPEED, turn_rate=80)
     robot.turn(angle=0, absolute=True)
@@ -118,9 +115,10 @@ def return_to_base(): # Action I
     robot.straight(-550)
     reset_arm()
 
-def main(): # Action K
-    starting() # Action G
-    collect_patients() # Action H
-    return_to_base() # Action I
+def main():
+    starting()
+    collect_patients()
+    return_to_base()
+    
 
 main()
