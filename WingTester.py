@@ -18,6 +18,6 @@ def rectractWings(speed, time):
     wait(time)
     wings.stop
 
-extendWings(100, 3000)
-rectractWings(100,3000)
+extendWings(1000, 3000)
+rectractWings(1000,3000)
     
