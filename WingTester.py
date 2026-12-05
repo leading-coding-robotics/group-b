@@ -8,16 +8,15 @@ hub = PrimeHub()
 
 wings = Motor(Port.E, Direction.COUNTERCLOCKWISE)
 
-def extendWings(speed, time):
+def extendWings(rotation, time):
     wings.run(speed)
     wait(time)
     wings.stop
 
-def rectractWings(speed, time):
+def rectractWings(rotation, time):
     wings.run(-speed)
     wait(time)
     wings.stop
 
-extendWings(1000, 3000)
-rectractWings(1000,3000)
-    
+extendWings(24000, 5000)
+rectractWings(24000,5000)
